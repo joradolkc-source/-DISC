@@ -1,0 +1,355 @@
+
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-sans); }
+.page { display: none; }
+.page.active { display: block; }
+.header { padding: 1.5rem 1.5rem 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.header h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; color: var(--color-text-primary); }
+.header p { font-size: 13px; color: var(--color-text-secondary); margin: 0; }
+.progress-bar { height: 4px; background: var(--color-background-secondary); margin: 0; }
+.progress-fill { height: 4px; background: #534AB7; transition: width 0.3s; }
+.questions { padding: 1rem 1.5rem; }
+.q-block { margin-bottom: 1.5rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.q-title { padding: 10px 14px; background: var(--color-background-secondary); font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
+.q-option { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-top: 0.5px solid var(--color-border-tertiary); transition: background 0.15s; }
+.q-option:hover { background: var(--color-background-secondary); }
+.q-option input[type=radio] { width: 16px; height: 16px; accent-color: #534AB7; cursor: pointer; flex-shrink: 0; }
+.q-option label { font-size: 14px; color: var(--color-text-primary); cursor: pointer; flex: 1; }
+.q-option.selected { background: #EEEDFE; }
+.nav-bar { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-top: 0.5px solid var(--color-border-tertiary); gap: 12px; }
+.btn { padding: 9px 20px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+.btn:hover { background: var(--color-background-secondary); }
+.btn-primary { background: #534AB7; color: #fff; border-color: #534AB7; }
+.btn-primary:hover { background: #3C3489; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.page-indicator { font-size: 13px; color: var(--color-text-secondary); }
+.warning { font-size: 12px; color: var(--color-text-danger, #A32D2D); margin-top: 4px; display: none; }
+.result-page { padding: 1.5rem; }
+.animal-card { border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); overflow: hidden; margin-bottom: 1.5rem; }
+.animal-hero { padding: 2rem 1.5rem 1.5rem; text-align: center; }
+.animal-emoji { font-size: 72px; display: block; margin-bottom: 12px; line-height: 1; }
+.animal-type { font-size: 24px; font-weight: 500; margin: 0 0 6px; }
+.animal-sub { font-size: 14px; color: var(--color-text-secondary); margin: 0; }
+.score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 1rem 1.5rem; border-top: 0.5px solid var(--color-border-tertiary); }
+.score-item { text-align: center; padding: 10px 6px; border-radius: var(--border-radius-md); }
+.score-item .label { font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+.score-item .val { font-size: 20px; font-weight: 500; }
+.score-d { background: #FAECE7; color: #993C1D; }
+.score-i { background: #E6F1FB; color: #185FA5; }
+.score-s { background: #EAF3DE; color: #3B6D11; }
+.score-c { background: #FAEEDA; color: #854F0B; }
+.traits { padding: 1rem 1.5rem; border-top: 0.5px solid var(--color-border-tertiary); }
+.traits h3 { font-size: 14px; font-weight: 500; margin: 0 0 10px; color: var(--color-text-secondary); }
+.trait-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.trait-tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+.desc-block { padding: 1rem 1.5rem; border-top: 0.5px solid var(--color-border-tertiary); }
+.desc-block p { font-size: 14px; line-height: 1.7; color: var(--color-text-primary); margin: 0; }
+.share-section { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-top: 1rem; }
+.share-section h3 { font-size: 13px; font-weight: 500; margin: 0 0 8px; color: var(--color-text-secondary); }
+.share-url { display: flex; gap: 8px; align-items: center; }
+.share-input { flex: 1; padding: 8px 10px; font-size: 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-mono); }
+.copied-msg { font-size: 12px; color: #3B6D11; display: none; margin-top: 4px; }
+.intro-page { padding: 2rem 1.5rem; text-align: center; }
+.intro-icons { display: flex; justify-content: center; gap: 12px; margin: 1.5rem 0; flex-wrap: wrap; }
+.intro-icon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px; border-radius: var(--border-radius-lg); min-width: 80px; }
+.intro-icon span { font-size: 12px; font-weight: 500; }
+.name-input-wrap { max-width: 320px; margin: 1.5rem auto 0; }
+.name-input-wrap label { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px; text-align: left; }
+.name-input { width: 100%; padding: 10px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 15px; background: var(--color-background-primary); color: var(--color-text-primary); }
+</style>
+
+<div id="app">
+<div class="page active" id="page-intro">
+  <div class="intro-page">
+    <h1 style="font-size: 22px; font-weight: 500; margin: 0 0 8px;">แบบประเมิน DISC</h1>
+    <p style="font-size: 14px; color: var(--color-text-secondary); margin: 0 0 1.5rem;">คำถามทั้งหมด 20 ข้อ ใช้เวลาประมาณ 5 นาที<br>เลือกตัวเลือกที่ตรงกับตัวคุณมากที่สุด</p>
+    <div class="intro-icons">
+      <div class="intro-icon" style="background:#FAECE7;"><span style="font-size:28px;">🦅</span><span style="color:#993C1D;">D – กระทิง</span></div>
+      <div class="intro-icon" style="background:#E6F1FB;"><span style="font-size:28px;">🦜</span><span style="color:#185FA5;">I – อินทรีย์</span></div>
+      <div class="intro-icon" style="background:#EAF3DE;"><span style="font-size:28px;">🐢</span><span style="color:#3B6D11;">S – หมู</span></div>
+      <div class="intro-icon" style="background:#FAEEDA;"><span style="font-size:28px;">🦉</span><span style="color:#854F0B;">C – หมี</span></div>
+    </div>
+    <div class="name-input-wrap">
+      <label>ชื่อผู้ประเมิน (ไม่บังคับ)</label>
+      <input class="name-input" id="user-name" type="text" placeholder="กรอกชื่อของคุณ..." />
+    </div>
+    <div style="margin-top: 1.5rem;">
+      <button class="btn btn-primary" onclick="startQuiz()">เริ่มทำแบบประเมิน →</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-q1">
+  <div class="header">
+    <h1>แบบประเมิน DISC</h1>
+    <p>หน้า 1 จาก 4 (ข้อ 1–5)</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+  <div class="questions" id="q-page1"></div>
+  <div id="warn1" class="warning" style="padding: 0 1.5rem;">กรุณาตอบทุกข้อในหน้านี้ก่อนดำเนินการต่อ</div>
+  <div class="nav-bar">
+    <button class="btn" onclick="showPage('page-intro')">← ย้อนกลับ</button>
+    <span class="page-indicator">1 / 4</span>
+    <button class="btn btn-primary" onclick="nextPage('page-q1','page-q2',1,5,'warn1')">ถัดไป →</button>
+  </div>
+</div>
+
+<div class="page" id="page-q2">
+  <div class="header">
+    <h1>แบบประเมิน DISC</h1>
+    <p>หน้า 2 จาก 4 (ข้อ 6–10)</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+  <div class="questions" id="q-page2"></div>
+  <div id="warn2" class="warning" style="padding: 0 1.5rem;">กรุณาตอบทุกข้อในหน้านี้ก่อนดำเนินการต่อ</div>
+  <div class="nav-bar">
+    <button class="btn" onclick="showPage('page-q1')">← ย้อนกลับ</button>
+    <span class="page-indicator">2 / 4</span>
+    <button class="btn btn-primary" onclick="nextPage('page-q2','page-q3',6,10,'warn2')">ถัดไป →</button>
+  </div>
+</div>
+
+<div class="page" id="page-q3">
+  <div class="header">
+    <h1>แบบประเมิน DISC</h1>
+    <p>หน้า 3 จาก 4 (ข้อ 11–15)</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+  <div class="questions" id="q-page3"></div>
+  <div id="warn3" class="warning" style="padding: 0 1.5rem;">กรุณาตอบทุกข้อในหน้านี้ก่อนดำเนินการต่อ</div>
+  <div class="nav-bar">
+    <button class="btn" onclick="showPage('page-q2')">← ย้อนกลับ</button>
+    <span class="page-indicator">3 / 4</span>
+    <button class="btn btn-primary" onclick="nextPage('page-q3','page-q4',11,15,'warn3')">ถัดไป →</button>
+  </div>
+</div>
+
+<div class="page" id="page-q4">
+  <div class="header">
+    <h1>แบบประเมิน DISC</h1>
+    <p>หน้า 4 จาก 4 (ข้อ 16–20)</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  <div class="questions" id="q-page4"></div>
+  <div id="warn4" class="warning" style="padding: 0 1.5rem;">กรุณาตอบทุกข้อในหน้านี้ก่อนดำเนินการต่อ</div>
+  <div class="nav-bar">
+    <button class="btn" onclick="showPage('page-q3')">← ย้อนกลับ</button>
+    <span class="page-indicator">4 / 4</span>
+    <button class="btn btn-primary" onclick="submitQuiz()">ดูผลลัพธ์ →</button>
+  </div>
+</div>
+
+<div class="page" id="page-result">
+  <div class="result-page" id="result-content"></div>
+</div>
+</div>
+
+<script>
+const questions = [
+  {q:1, opts:[{t:'D',l:'ฉันชอบเป็นคนตัดสินใจ'},{t:'S',l:'ฉันห่วงใยผู้อื่นเสมอ'},{t:'I',l:'ฉันขี้เล่น'},{t:'C',l:'ฉันเป็นคนมีระเบียบ'}]},
+  {q:2, opts:[{t:'I',l:'ฉันไม่ชอบการขัดแย้ง'},{t:'C',l:'ฉันใส่ใจในรายละเอียดของงาน'},{t:'D',l:'ฉันเข้มแข็งไม่ท้อแท้ง่าย'},{t:'S',l:'ฉันมักเป็นที่ปรึกษาให้คนอื่น'}]},
+  {q:3, opts:[{t:'C',l:'ฉันชอบให้งานเป็นลายลักษณ์อักษร'},{t:'D',l:'ฉันไม่ชอบให้ใครสั่ง'},{t:'S',l:'ฉันมีความอดทน'},{t:'I',l:'ฉันมีความสุขเมื่อเป็นจุดสนใจ'}]},
+  {q:4, opts:[{t:'S',l:'ฉันทำเพื่อผู้อื่น'},{t:'I',l:'ฉันมีเพื่อนมาก'},{t:'C',l:'ฉันหลีกเลี่ยงการเกิดปัญหา'},{t:'D',l:'ฉันกล้าที่จะทวงสิทธิ์ของฉัน'}]},
+  {q:5, opts:[{t:'C',l:'ฉันมีมาตรฐานสูง'},{t:'D',l:'ฉันชอบงานท้าทาย'},{t:'I',l:'ฉันชอบพบปะผู้คน'},{t:'S',l:'ฉันไม่โกรธง่าย'}]},
+  {q:6, opts:[{t:'I',l:'ฉันชอบทำงานนอกสถานที่'},{t:'S',l:'ฉันชอบสนับสนุนผู้อื่น'},{t:'C',l:'ฉันมีมารยาทดี'},{t:'D',l:'ฉันต้องการชนะ'}]},
+  {q:7, opts:[{t:'I',l:'ฉันชอบให้คนชมฉัน'},{t:'D',l:'ฉันกล้าโต้แย้งถ้าไม่เห็นด้วย'},{t:'C',l:'ฉันละเอียดและงานที่ทำต้องเนียบ'},{t:'S',l:'ฉันไม่อยากทำให้คนอื่นเสียใจ'}]},
+  {q:8, opts:[{t:'C',l:'ฉันมีวินัย ควบคุมตัวเองได้ดี'},{t:'I',l:'ฉันชอบเรียกเสียงฮาจากคนอื่น'},{t:'S',l:'ฉันชอบความสงบ'},{t:'D',l:'ฉันทำงานแบบทุ่มเทเต็มที่'}]},
+  {q:9, opts:[{t:'I',l:'ฉันเป็นคนมีความสุขและร่าเริง'},{t:'D',l:'ฉันแก้ปัญหาได้เร็ว'},{t:'S',l:'ฉันไม่ชอบขัดแย้ง'},{t:'C',l:'ฉันทำงานเต็มๆ ได้'}]},
+  {q:10, opts:[{t:'D',l:'ฉันกล้าหาญ'},{t:'S',l:'ฉันซื่อสัตย์'},{t:'C',l:'ฉันทำตามกฎ'},{t:'I',l:'ฉันมีความคิดสร้างสรรค์'}]},
+  {q:11, opts:[{t:'S',l:'ฉันชอบฟังมากกว่าพูด'},{t:'D',l:'ฉันชอบบอกคนอื่นให้ทำอะไร'},{t:'I',l:'ฉันสนใจเรื่องราวคนอื่น'},{t:'C',l:'ฉันทำทุกอย่างด้วยความระมัดระวัง'}]},
+  {q:12, opts:[{t:'D',l:'ฉันชอบแข่งขัน'},{t:'I',l:'ฉันมองโลกในแง่ดี'},{t:'S',l:'ฉันไม่ชอบการเปลี่ยนแปลง'},{t:'C',l:'ฉันชอบการวางแผนและขั้นตอน'}]},
+  {q:13, opts:[{t:'D',l:'ฉันชอบทำอะไรใหม่ๆ เป็นคนแรก'},{t:'S',l:'ฉันเข้าใจความรู้สึกผู้อื่น'},{t:'I',l:'ฉันชอบความสนุก'},{t:'C',l:'ฉันชอบกฎเกณฑ์'}]},
+  {q:14, opts:[{t:'I',l:'ฉันคุยกับคนได้ง่าย'},{t:'D',l:'ฉันชอบสิ่งที่ไม่เหมือนใคร'},{t:'C',l:'ฉันละเอียด พิถีพิถัน'},{t:'S',l:'ฉันชอบช่วยเหลือ'}]},
+  {q:15, opts:[{t:'C',l:'ฉันวางตัวเหมาะสมกับกาลเทศะ'},{t:'I',l:'ฉันสนุกสนาน'},{t:'S',l:'ฉันใจเย็น'},{t:'D',l:'ฉันชอบเป็นผู้นำ'}]},
+  {q:16, opts:[{t:'S',l:'ฉันใจดี'},{t:'I',l:'ฉันทันสมัย'},{t:'D',l:'ฉันตรงไปตรงมา'},{t:'C',l:'ฉันตื้นตระหนกยาก'}]},
+  {q:17, opts:[{t:'D',l:'ฉันมุ่งมั่น'},{t:'I',l:'ฉันชอบอยู่กับผู้คน'},{t:'S',l:'ฉันสุขุม'},{t:'C',l:'ฉันปฏิบัติตามคำสั่ง'}]},
+  {q:18, opts:[{t:'I',l:'ฉันรักอิสระ'},{t:'S',l:'ฉันไม่รีบร้อน'},{t:'D',l:'ฉันใฝ่หาความสำเร็จ'},{t:'C',l:'ฉันยอมตามความคิดเห็นผู้อื่น'}]},
+  {q:19, opts:[{t:'D',l:'ฉันพูดตรง'},{t:'S',l:'ฉันฟังอย่างใจเย็น'},{t:'I',l:'ฉันลดโล่า ร่าเริง'},{t:'C',l:'ฉันชอบทำงานให้ถูก'}]},
+  {q:20, opts:[{t:'D',l:'ฉันกล้าเสี่ยง'},{t:'I',l:'ฉันชอบงานที่ไม่น่าเบื่อ'},{t:'S',l:'ฉันจริงใจ'},{t:'C',l:'ฉันชอบงานที่มีความชัดเจน'}]}
+];
+
+const answers = {};
+let userName = '';
+
+const animalData = {
+  D: { animal:'กระทิง', emoji:'🦬', color:'#993C1D', bg:'#FAECE7', title:'Dominance – ผู้นำที่กล้าหาญ',
+    traits:['กล้าตัดสินใจ','ชอบท้าทาย','มุ่งผลลัพธ์','เป็นผู้นำ','ตรงไปตรงมา'],
+    desc:'คุณเป็นคนกล้าหาญ มุ่งมั่น และชอบควบคุมสถานการณ์ มีความสามารถในการตัดสินใจได้รวดเร็ว ชอบงานที่ท้าทายและมีเป้าหมายที่ชัดเจน ในทีมงานคุณมักเป็นคนที่กำหนดทิศทางและผลักดันให้เกิดการเปลี่ยนแปลง'},
+  I: { animal:'อินทรีย์', emoji:'🦅', color:'#185FA5', bg:'#E6F1FB', title:'Influence – นักสื่อสารมืออาชีพ',
+    traits:['ชอบเข้าสังคม','มองโลกบวก','สร้างแรงบันดาลใจ','มีเสน่ห์','คิดสร้างสรรค์'],
+    desc:'คุณเป็นคนที่มีพลังงานสูง ชอบเข้าสังคม และสามารถสื่อสารได้อย่างมีประสิทธิภาพ คุณมองโลกในแง่ดี มักเป็นแรงบันดาลใจให้คนอื่น และชอบสร้างบรรยากาศที่สนุกสนานในที่ทำงาน'},
+  S: { animal:'หมู', emoji:'🐷', color:'#3B6D11', bg:'#EAF3DE', title:'Steadiness – ผู้สนับสนุนที่เชื่อถือได้',
+    traits:['ใจเย็น','ซื่อสัตย์','ชอบช่วยเหลือ','มีความอดทน','ทำงานเป็นทีม'],
+    desc:'คุณเป็นคนที่เชื่อถือได้ ใจเย็น และให้ความสำคัญกับความสัมพันธ์ที่ดีในทีม คุณมักเป็นคนที่ทุกคนไว้วางใจ ชอบสร้างบรรยากาศที่สงบสุขและมีเสถียรภาพในที่ทำงาน'},
+  C: { animal:'หมี', emoji:'🐻', color:'#854F0B', bg:'#FAEEDA', title:'Conscientiousness – นักวิเคราะห์ละเอียด',
+    traits:['ละเอียดรอบคอบ','มีระเบียบ','ชอบวิเคราะห์','มาตรฐานสูง','วางแผนดี'],
+    desc:'คุณเป็นคนที่มีความละเอียดรอบคอบ ชอบวางแผน และให้ความสำคัญกับความถูกต้องและคุณภาพ คุณมักวิเคราะห์ข้อมูลอย่างรอบด้านก่อนตัดสินใจ และสร้างระบบที่มีประสิทธิภาพ'}
+};
+
+function buildQuestions(containerId, start, end) {
+  const c = document.getElementById(containerId);
+  if (c.children.length > 0) return;
+  for (let i = start; i <= end; i++) {
+    const qd = questions[i-1];
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-title">ข้อที่ ${i}</div>` +
+      qd.opts.map((o,idx) => `
+        <div class="q-option" id="opt-${i}-${idx}" onclick="selectOpt(${i},${idx},'${o.t}',this)">
+          <input type="radio" name="q${i}" id="r${i}-${idx}" value="${o.t}">
+          <label for="r${i}-${idx}">${o.l}</label>
+        </div>`).join('');
+    c.appendChild(block);
+  }
+}
+
+function selectOpt(qNum, optIdx, type, el) {
+  document.querySelectorAll(`[id^="opt-${qNum}-"]`).forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+  answers[qNum] = type;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'page-q1') buildQuestions('q-page1',1,5);
+  if (id === 'page-q2') buildQuestions('q-page2',6,10);
+  if (id === 'page-q3') buildQuestions('q-page3',11,15);
+  if (id === 'page-q4') buildQuestions('q-page4',16,20);
+}
+
+function startQuiz() {
+  userName = document.getElementById('user-name').value.trim();
+  showPage('page-q1');
+}
+
+function nextPage(fromId, toId, start, end, warnId) {
+  let ok = true;
+  for (let i = start; i <= end; i++) { if (!answers[i]) { ok = false; break; } }
+  const w = document.getElementById(warnId);
+  if (!ok) { w.style.display = 'block'; return; }
+  w.style.display = 'none';
+  showPage(toId);
+}
+
+function submitQuiz() {
+  let ok = true;
+  for (let i = 16; i <= 20; i++) { if (!answers[i]) { ok = false; break; } }
+  const w = document.getElementById('warn4');
+  if (!ok) { w.style.display = 'block'; return; }
+  w.style.display = 'none';
+  calcResult();
+  showPage('page-result');
+}
+
+function calcResult() {
+  const counts = {D:0,I:0,S:0,C:0};
+  for (let k in answers) counts[answers[k]]++;
+  const top = Object.keys(counts).reduce((a,b) => counts[a]>=counts[b]?a:b);
+  const ad = animalData[top];
+  const total = 20;
+  const pct = t => Math.round(counts[t]/total*100);
+
+  const shareUrl = `${window.location.href.split('?')[0]}`;
+
+  document.getElementById('result-content').innerHTML = `
+    <h2 style="sr-only;font-size:18px;font-weight:500;margin:0 0 1rem;">ผลการประเมิน DISC ${userName ? '– '+userName : ''}</h2>
+    <div class="animal-card">
+      <div class="animal-hero" style="background:${ad.bg}">
+        <span class="animal-emoji">${ad.emoji}</span>
+        <p class="animal-type" style="color:${ad.color}">${ad.animal}</p>
+        <p class="animal-sub">${ad.title}</p>
+      </div>
+      <div class="score-grid">
+        <div class="score-item score-d"><div class="label">D</div><div class="val">${counts.D}</div></div>
+        <div class="score-item score-i"><div class="label">I</div><div class="val">${counts.I}</div></div>
+        <div class="score-item score-s"><div class="label">S</div><div class="val">${counts.S}</div></div>
+        <div class="score-item score-c"><div class="label">C</div><div class="val">${counts.C}</div></div>
+      </div>
+      <div class="traits">
+        <h3>ลักษณะเด่น</h3>
+        <div class="trait-list">${ad.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="desc-block"><p>${ad.desc}</p></div>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <canvas id="radar-chart" width="320" height="200" style="display:block;margin:0 auto;max-width:100%;"></canvas>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;">
+      <button class="btn btn-primary" onclick="sendPrompt('ผลการประเมิน DISC ของฉัน: D=${counts.D}, I=${counts.I}, S=${counts.S}, C=${counts.C} – สัตว์หลักคือ ${ad.animal} (${top}) ช่วยอธิบายจุดแข็งจุดอ่อน และวิธีทำงานร่วมกับ type อื่นๆ ในโรงงานอาหาร ↗')">วิเคราะห์เพิ่มเติม ↗</button>
+      <button class="btn" onclick="showPage('page-intro');resetQuiz()">ทำใหม่อีกครั้ง</button>
+    </div>
+
+    <div class="share-section">
+      <h3>แชร์แบบประเมินให้ผู้อื่น</h3>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 8px;">คัดลอกลิ้งค์นี้ส่งให้เพื่อนร่วมงานเพื่อทำแบบประเมิน</p>
+      <div class="share-url">
+        <input class="share-input" id="share-link" readonly value="${shareUrl}" />
+        <button class="btn btn-primary" onclick="copyLink()">คัดลอก</button>
+      </div>
+      <div id="copied-msg" class="copied-msg">คัดลอกแล้ว!</div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 0;">หมายเหตุ: แบบฟอร์มนี้ทำงานบน Claude.ai – ส่งลิ้งค์ conversation นี้ให้ผู้อื่นได้เลย</p>
+    </div>
+  `;
+  drawBar(counts);
+}
+
+function drawBar(counts) {
+  const canvas = document.getElementById('radar-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const data = [
+    {label:'D – กระทิง', val:counts.D, color:'#D85A30'},
+    {label:'I – อินทรีย์', val:counts.I, color:'#378ADD'},
+    {label:'S – หมู', val:counts.S, color:'#639922'},
+    {label:'C – หมี', val:counts.C, color:'#BA7517'}
+  ];
+  const W=320,H=200,pad=16,barH=28,gap=10;
+  canvas.width=W; canvas.height=H;
+  ctx.clearRect(0,0,W,H);
+  const labelW=90;
+  const maxVal=20;
+  data.forEach((d,i)=>{
+    const y=pad+i*(barH+gap);
+    ctx.fillStyle='rgba(128,128,128,0.12)';
+    ctx.beginPath(); ctx.roundRect(labelW+pad,y,W-labelW-pad*2,barH,4); ctx.fill();
+    const bw=Math.max(0,(d.val/maxVal)*(W-labelW-pad*2));
+    ctx.fillStyle=d.color;
+    ctx.beginPath(); ctx.roundRect(labelW+pad,y,bw,barH,4); ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,0.7)';
+    ctx.font='12px sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(d.label,labelW,y+barH/2);
+    ctx.fillStyle='#fff';
+    ctx.font='bold 13px sans-serif'; ctx.textAlign='left';
+    if (bw > 24) ctx.fillText(d.val, labelW+pad+8, y+barH/2);
+    else { ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillText(d.val, labelW+pad+bw+6, y+barH/2); }
+  });
+}
+
+function copyLink() {
+  const el = document.getElementById('share-link');
+  el.select();
+  navigator.clipboard.writeText(el.value).then(()=>{
+    document.getElementById('copied-msg').style.display='block';
+    setTimeout(()=>document.getElementById('copied-msg').style.display='none',2000);
+  }).catch(()=>{
+    document.execCommand('copy');
+    document.getElementById('copied-msg').style.display='block';
+    setTimeout(()=>document.getElementById('copied-msg').style.display='none',2000);
+  });
+}
+
+function resetQuiz() {
+  for(let k in answers) delete answers[k];
+  userName='';
+  document.getElementById('user-name').value='';
+  ['q-page1','q-page2','q-page3','q-page4'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML='';
+  });
+}
+</script>
